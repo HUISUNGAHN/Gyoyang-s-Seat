@@ -154,7 +154,7 @@ dialog{border:0;border-radius:10px;padding:0;width:min(720px,calc(100vw - 24px))
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ST={read:'읽은 책',want:'읽고 싶은 책',will:'읽을 책'};
+const ST={read:'읽은 책',want:'읽고 싶은 책',will:'읽는 책'};
 const PAL=[['#c0203a','#fff'],['#ffcf33','#2b0d15'],['#1d5b86','#fff'],['#f4a7b1','#2b0d15'],['#5b2333','#fff'],['#ef7a4d','#2b0d15'],['#0d6e61','#fff']];
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.codePointAt(0))>>>0;return h};
 const pal=s=>{const p=PAL[hash(s)%PAL.length];return`--c:${p[0]};--t:${p[1]}`};

@@ -111,7 +111,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 <style>
 #classic .stage{background:var(--yel);color:var(--dark)}#classic .wrap{padding-block:26px}
 #roll{display:block;width:100%;height:clamp(230px,40vh,380px)}
-.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}.ctl button{background:var(--dark);color:#fff;min-width:96px}
+.ctl [aria-pressed=true]{background:#a51b33}@media(max-width:560px){.ctl #seek{grid-column:1/-1;grid-row:2}.ctl #clock{justify-self:end}}.ctl{display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:center}.ctl button{background:var(--dark);color:#fff;min-width:96px}
 input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage input[type=range]{accent-color:#a51b33}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}.opts label{display:grid;gap:4px;font-weight:500}
 #works{list-style:none;margin:14px 0 30px;padding:0}#works li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}#works div:first-child{flex:1 1 260px}#works [aria-pressed=true]{background:var(--red);color:#fff}
@@ -120,13 +120,11 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
 <section id="classic" hidden>
  <div class="stage"><div class="wrap"><div class="row sp"><strong>광장의 클래식</strong><button data-act="plaza">광장으로</button></div><h1 id="mt" style="margin-top:14px"></h1><p id="mc"></p></div>
   <canvas id="roll" role="img" aria-label="연주 흐름"></canvas>
-  <div class="wrap ctl"><button data-act="play" id="pl">재생</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="clock">0:00</span></div></div>
+  <div class="wrap ctl"><button data-act="play" id="pl">재생</button><button data-act="rep" id="loop" aria-pressed="false">반복 꺼짐</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="clock">0:00</span></div></div>
  <div class="wrap"><h2>클래식 10곡</h2><ol id="works"></ol><div class="opts">
-  <label class="bee">악기<select id="inst"><option value="violin">바이올린</option><option value="flute">플루트</option><option value="piano">피아노</option></select></label>
+  <label class="bee">악기<select id="inst"><option value="piano">피아노</option><option value="violin">바이올린</option><option value="flute">피리</option></select></label>
   <label class="bee"><span>빠르기 <span id="bpmv">160</span></span><input type="range" id="bpm" min="70" max="190" value="160"></label>
-  <label>음량<input type="range" id="vol" min="0" max="100" value="70"></label>
-  <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="loop">반복해서 듣기</label>
-  <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="cont" checked>다음 곡 이어 듣기</label></div>
+  <label>음량<input type="range" id="vol" min="0" max="100" value="70"></label></div>
   <p style="margin-top:20px;max-width:68ch" id="mnote"></p><p style="max-width:68ch">다른 화면으로 옮겨도 계속 들으며 기록할 수 있어요.</p>
   <h2 style="margin-top:34px">다른 연주로 듣기</h2>
   <div class="row" style="margin-top:12px"><label class="btn">내 음악 파일 고르기<input type="file" id="af" accept="audio/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label><a class="btn" target="_blank" rel="noopener" id="yt" href="https://www.youtube.com/results?search_query=Flight+of+the+Bumblebee">유튜브에서 연주 찾기</a></div>
@@ -168,8 +166,8 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('bp.'+k))??d}ca
 
 /* ---------- 클래식 곡 목록: pk는 음량 모양(0~9) ---------- */
 const WORKS=[
-{"t": "왕벌의 비행", "by": "니콜라이 림스키코르사코프, 오페라 〈술탄 황제 이야기〉 중에서", "q": "Rimsky-Korsakov Flight of the Bumblebee", "perf": "", "page": "", "lic": "", "licUrl": "", "parts": [{"l": "", "s": 0}]},
 {"t": "교향곡 5번 ‘운명’ 1악장", "by": "루트비히 판 베토벤", "q": "Beethoven Symphony No. 5", "perf": "풀다 교향악단, 지휘 지몬 신들러", "page": "https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_Symphonie_5_c-moll_-_1._Allegro_con_brio.ogg", "lic": "퍼블릭 도메인", "licUrl": "", "parts": [{"f": "music/beethoven5.mp3", "l": "", "s": 436, "pk": "542468245798522235676665632468235798423345676667722333479755787521555898234111266787222233577878788876678997576786982797"}]},
+{"t": "왕벌의 비행", "by": "니콜라이 림스키코르사코프, 오페라 〈술탄 황제 이야기〉 중에서", "q": "Rimsky-Korsakov Flight of the Bumblebee", "perf": "", "page": "", "lic": "", "licUrl": "", "parts": [{"l": "", "s": 0}]},
 {"t": "꽃의 왈츠", "by": "표트르 차이콥스키, 〈호두까기 인형〉 중에서", "q": "Tchaikovsky Waltz of the Flowers", "perf": "미국 공군 군악대 (관악 합주 편곡)", "page": "https://commons.wikimedia.org/wiki/File:Waltz_of_the_Flowers_-_Concert_Band_-_United_States_Air_Force_Band.mp3", "lic": "퍼블릭 도메인", "licUrl": "", "parts": [{"f": "music/waltz.mp3", "l": "", "s": 450, "pk": "233332221232132222221111222322224444444455332333244444544562222222244444445333562333444345444544468853357876668766889500"}]},
 {"t": "녹턴 Op. 9 No. 2", "by": "프레데리크 쇼팽", "q": "Chopin Nocturne Op. 9 No. 2", "perf": "Membeth (피아노)", "page": "https://commons.wikimedia.org/wiki/File:Chopin.Nocturne.Es-Dur.opus.9.2.ogg", "lic": "CC0 1.0", "licUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "parts": [{"f": "music/nocturne.mp3", "l": "", "s": 240, "pk": "134454434333222434545444343234455778887455665546553443366698998566676644444345444423432354565887887673211111112332210000"}]},
 {"t": "피아노 협주곡 2번 (전 악장)", "by": "세르게이 라흐마니노프", "q": "Rachmaninoff Piano Concerto No. 2", "perf": "Musopen 공개 음원 (연주자 표기 없음)", "page": "https://commons.wikimedia.org/wiki/File:Sergei_Rachmaninoff_-_piano_concerto_no._2_in_c_minor,_op._18_-_i._moderato.ogg", "lic": "퍼블릭 도메인", "licUrl": "", "parts": [{"f": "music/rach.mp3", "l": "", "s": 2054, "pk": "355464353334433553444697544443353233354322233223322334433554544534222334554212744567334663367533455742245422224557656766"}]},
@@ -545,6 +543,8 @@ function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))ope
 addEventListener('hashchange',route);
 document.querySelector('#top nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){e.preventDefault();route()}});
 const A={
+ tune(a,k){const same=ti===+a&&$('inst').value===k,on=active();if(on)halt();if(same&&on)return;$('inst').value=k;store.set('inst',k);if(ti===+a){drawWorks();ui()}else pickTrack(+a,0);start()},
+ rep(){const v=$('loop').getAttribute('aria-pressed')!=='true';store.set('loop',v);loopUi(v)},
  deep(){F.deep=true;lookup()},music(){location.hash='classic';go('classic');scrollTo(0,0)},track(a,b){const same=ti===+a&&pi===+b,on=active();if(on)halt();if(same&&on)return;pickTrack(+a,+b);start()},
  cat(a){cat=a;pn=30;draw()},more(){pn+=60;draw()},
  putcat(a){addFound(CAT[+a])},putdb(a){addFound(R.list[+a])},
@@ -611,6 +611,8 @@ function sched(){if(!playing)return;const s=step(),lim=ac.currentTime+(document.
  pos=Math.max(p0,p0+(ac.currentTime-t0)/s);if(pos>=TOTAL){stop();pos=0;ended()}}
 function play(){try{if(!ac)init()}catch{return toast('이 브라우저에서는 소리를 낼 수 없어요.')}ac.resume?.().catch?.(()=>{});$('au').pause();$('tr').pause();out.gain.value=($('vol').value/100)**1.5;if(pos>=END)pos=0;bus=ac.createGain();bus.connect(out);playing=true;p0=pos;t0=ac.currentTime+.08;next=Math.ceil(pos);an=acc.findIndex(a=>a[0]>=pos);if(an<0)an=acc.length;tm=setInterval(sched,40);sched();ui();loopDraw()}
 function stop(){playing=false;clearInterval(tm);if(bus){const b=bus;b.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>b.disconnect(),200)}ui()}
+/* 왕벌의 비행의 음량 모양: 악기마다 미리 재어 두고, 크기 차이가 보이게 가장 여린 곳과 센 곳 사이로 넓힌 값 */
+const BEE={"piano": "123222233685794647464645657363735475555746396547544655445584768363445646374637554554537454645465545545484537355764647299", "violin": "111223345987997668766776678665755576565656475456545665555545755464546655585647555654547545555566556555576668666887756499", "flute": "172626273995986566865665768764644658474846498374627495555546574455454746474557847473639736363648555455676557547695746391"};
 const mmss=s=>`${s/60|0}:${String((s|0)%60).padStart(2,'0')}`;
 /* 곡 고르기: 왕벌의 비행은 합성음, 나머지는 녹음 파일 */
 let ti=0,pi=0;const tr=$('tr'),W=()=>WORKS[ti],P=()=>W().parts[pi],bee=()=>!P().f,len=()=>Number.isFinite(tr.duration)&&tr.duration>0?tr.duration:P().s;
@@ -620,13 +622,14 @@ function start(){if(bee())return play();$('au').pause();if(playing)stop();tr.vol
  if(tr.dataset.f!==P().f){tr.dataset.f=P().f;tr.src=P().f}
  tr.play().catch(e=>{if(e?.name!=='AbortError')toast('이 곡을 재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.');ui()})}
 function pickTrack(a,b){halt();pos=0;ti=a;pi=b;if(!bee()){tr.dataset.f=P().f;tr.src=P().f}drawWorks();ui()}
-function ended(){if($('loop').checked){if(!bee())tr.currentTime=0;return start()}
- if(pi+1<W().parts.length)pickTrack(ti,pi+1);else if($('cont').checked)pickTrack((ti+1)%WORKS.length,0);else return ui();start()}
+/* 곡이 끝나면 멈춘다. 반복이 켜져 있을 때만 같은 곡을 처음부터 다시 튼다 */
+const looping=()=>$('loop').getAttribute('aria-pressed')==='true',loopUi=v=>{$('loop').setAttribute('aria-pressed',v);$('loop').textContent=v?'반복 켜짐':'반복 꺼짐'};loopUi(store.get('loop',false));
+function ended(){if(!looping())return ui();if(!bee())tr.currentTime=0;start()}
 function drawWorks(){$('mt').textContent=W().t;$('mc').textContent=W().by+(P().l?' · '+P().l:'');document.querySelectorAll('.bee').forEach(e=>e.hidden=!bee());
  const n=$('mnote');n.textContent=bee()?'이 앱을 위해 짧게 편곡해 브라우저가 바로 연주하는 소리예요.':'연주: '+W().perf+' · ';
  if(!bee())n.append(link(W().page,'녹음 출처'),' · ',W().licUrl?link(W().licUrl,W().lic):W().lic,' (MP3로 변환)');
  $('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(W().q);
- $('works').innerHTML=WORKS.map((w,a)=>`<li><div><strong>${esc(w.t)}</strong><br><small class="mut">${esc(w.by)}</small></div><div class="row">${w.parts.map((p,b)=>`<button data-act="track" data-a="${a}" data-b="${b}" aria-pressed="${a===ti&&b===pi}" aria-label="${esc(w.t+(p.l?' '+p.l:''))}">${esc(p.l||'듣기')} ${p.s?mmss(p.s):''}</button>`).join('')}</div></li>`).join('')}
+ $('works').innerHTML=WORKS.map((w,a)=>`<li><div><strong>${esc(w.t)}</strong><br><small class="mut">${esc(w.by)}</small></div><div class="row">${!w.parts[0].f?[...$('inst').options].map(o=>`<button data-act="tune" data-a="${a}" data-b="${o.value}" aria-pressed="${a===ti&&o.value===$('inst').value}" aria-label="${esc(w.t+' '+o.text)}">${o.text}</button>`).join(''):w.parts.map((p,b)=>`<button data-act="track" data-a="${a}" data-b="${b}" aria-pressed="${a===ti&&b===pi}" aria-label="${esc(w.t+(p.l?' '+p.l:''))}">${esc(p.l||'듣기')} ${p.s?mmss(p.s):''}</button>`).join('')}</div></li>`).join('')}
 function link(u,t){const a=document.createElement('a');a.href=u;a.textContent=t;a.target='_blank';a.rel='noopener';return a}
 for(const e of['play','pause','timeupdate','loadedmetadata'])tr.addEventListener(e,()=>ui());tr.addEventListener('ended',ended);
 tr.addEventListener('error',()=>{if(tr.src)ui()});
@@ -638,23 +641,13 @@ function ui(){const on=active();$('pl').textContent=on?'멈춤':'재생';$('mp')
  if(document.activeElement!==$('seek')||playing)$('seek').value=pos/TOTAL*1000;$('clock').textContent=`${mmss(pos*step())} / ${mmss(TOTAL*step())}`;$('bpmv').textContent=$('bpm').value;paint()}
 let raf,lp=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
 function loopDraw(ts=0){cancelAnimationFrame(raf);if(!playing)return;if(!$('classic').hidden&&(!still.matches||ts-lp>500)){lp=ts;ui()}raf=requestAnimationFrame(loopDraw)}
-function wave(g,w,h){const a=P().pk,n=a.length,p=(tr.dataset.f===P().f?tr.currentTime:0)/len(),bw=w/n;for(let i=0;i<n;i++){const H=8+(+a[i])/9*(h-50);g.fillStyle=i/n<p?'#a51b33':'#2b0d15';g.globalAlpha=i/n<p?1:.32;g.beginPath();g.roundRect(i*bw+bw*.18,h/2-H/2,Math.max(1.5,bw*.64),H,3);g.fill()}g.globalAlpha=1}
+function wave(g,w,h){const a=bee()?BEE[$('inst').value]:P().pk,n=a.length,p=bee()?pos/TOTAL:(tr.dataset.f===P().f?tr.currentTime:0)/len(),bw=w/n;for(let i=0;i<n;i++){const H=8+(+a[i])/9*(h-50);g.fillStyle=i/n<p?'#a51b33':'#2b0d15';g.globalAlpha=i/n<p?1:.32;g.beginPath();g.roundRect(i*bw+bw*.18,h/2-H/2,Math.max(1.5,bw*.64),H,3);g.fill()}g.globalAlpha=1}
 function paint(){const c=$('roll');if($('classic').hidden)return;const w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
- const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);if(!bee())return wave(g,w,h);const dx=17,x0=w*.32,y=m=>h-34-(m-64)/33*(h-90);
- g.fillStyle='#f3b80f';for(let i=0;i<9;i++){const x=((i*190-pos*5)%1710+1710)%1710-110;if(x>w+120)continue;const H=60+i*53%110;g.fillRect(x,h-H,3,H);for(let k=0;k<6;k++){g.save();g.translate(x+1.5,h-H);g.rotate(k*Math.PI/3+i);g.beginPath();g.ellipse(0,-19,11,19,0,0,7);g.fill();g.restore()}}
- const a=Math.max(0,Math.floor(pos-x0/dx)-1),b=Math.min(END,Math.ceil(pos+(w-x0)/dx)+1);
- g.beginPath();for(let i=a;i<=b;i++){const x=x0+(i-pos)*dx;i===a?g.moveTo(x,y(mel[i])):g.lineTo(x,y(mel[i]))}g.strokeStyle='#a51b33';g.lineWidth=2;g.setLineDash([2,6]);g.lineCap='round';g.stroke();g.setLineDash([]);
- for(let i=a;i<=b;i++){const x=x0+(i-pos)*dx;g.fillStyle=i<pos?'#a51b33':'#2b0d15';g.beginPath();g.ellipse(x,y(mel[i]),i%4?4:6,i%4?3.2:4.8,-.35,0,7);g.fill()}
- const i=Math.min(END,Math.floor(pos)),n=Math.min(END,i+1),by=y(mel[i]+(mel[n]-mel[i])*(pos-i))-26,fl=playing&&!still.matches?Math.sin(performance.now()/14)*.45:.1;
- g.save();g.translate(x0,by);g.rotate(Math.max(-.4,Math.min(.4,(mel[Math.min(END,i+4)]-mel[i])*-.06)));
- g.fillStyle='#ffffffd9';g.strokeStyle='#2b0d15';g.lineWidth=1.6;for(const s of[-.55,-.05]){g.save();g.translate(-4,-14);g.rotate(s+fl);g.beginPath();g.ellipse(0,-20,10,22,0,0,7);g.fill();g.stroke();g.restore()}
- g.fillStyle='#2b0d15';g.beginPath();g.moveTo(-32,2);g.lineTo(-44,5);g.lineTo(-31,9);g.fill();
- g.save();g.beginPath();g.ellipse(-6,2,29,19,0,0,7);g.clip();g.fillStyle='#ff9d1c';g.fillRect(-40,-20,80,44);g.fillStyle='#ffc45c';g.fillRect(-40,-20,80,12);g.fillStyle='#2b0d15';g.fillRect(-24,-20,9,44);g.fillRect(-7,-20,9,44);g.restore();g.beginPath();g.ellipse(-6,2,29,19,0,0,7);g.stroke();
- g.fillStyle='#2b0d15';g.beginPath();g.arc(24,1,13,0,7);g.fill();g.beginPath();g.moveTo(28,-9);g.quadraticCurveTo(34,-22,42,-20);g.moveTo(23,-11);g.quadraticCurveTo(26,-25,34,-27);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(28,-2,4,0,7);g.fill();g.fillStyle='#2b0d15';g.beginPath();g.arc(29.5,-2,2,0,7);g.fill();g.restore()}
+ const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);wave(g,w,h)}
 let drag=false;$('seek').onchange=()=>{if(!bee()&&drag){drag=false;jump($('seek').value/1000*len())}};
-$('seek').oninput=()=>{if(!bee()){drag=true;return}const p=playing;if(p)stop();pos=$('seek').value/1000*TOTAL;if(p)play();else ui()};
-$('bpm').value=store.get('bpm',160);$('vol').value=store.get('vol',70);$('inst').value=store.get('inst','violin');
-$('bpm').oninput=()=>{store.set('bpm',$('bpm').value);if(playing){stop();play()}else ui()};$('vol').oninput=()=>{store.set('vol',$('vol').value);tr.volume=($('vol').value/100)**1.5;if(out)out.gain.value=($('vol').value/100)**1.5};$('inst').onchange=()=>store.set('inst',$('inst').value);
+$('seek').oninput=()=>{if(!bee()){drag=true;return}const p=playing,v=$('seek').value/1000*TOTAL;if(p)stop();pos=v;if(p)play();else ui()};
+$('bpm').value=store.get('bpm',160);$('vol').value=store.get('vol',70);$('inst').value=store.get('inst','piano');
+$('bpm').oninput=()=>{store.set('bpm',$('bpm').value);if(playing){stop();play()}else ui()};$('vol').oninput=()=>{store.set('vol',$('vol').value);tr.volume=($('vol').value/100)**1.5;if(out)out.gain.value=($('vol').value/100)**1.5};$('inst').onchange=()=>{store.set('inst',$('inst').value);if(playing){stop();play()}drawWorks();ui()};
 let au;$('af').onchange=()=>{const f=$('af').files[0];if(!f)return;halt();if(au)URL.revokeObjectURL(au);au=URL.createObjectURL(f);$('au').src=au;$('au').hidden=false;$('afn').textContent=f.name;$('au').play().catch(()=>{})};$('au').onplay=halt;
 const ro=new ResizeObserver(paint);ro.observe($('roll'));drawWorks();ui();
 

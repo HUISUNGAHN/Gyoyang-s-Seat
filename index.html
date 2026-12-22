@@ -93,6 +93,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 .grid small{display:block;margin-top:6px;color:var(--mut)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.bar input{flex:1 1 220px;width:auto}.bar select{flex:0 1 170px;width:auto}
 .item{padding:18px 0;border-bottom:1.5px solid var(--line);display:grid;gap:6px;max-width:760px}
+.word summary{cursor:pointer;padding:10px 0;font-weight:500;color:var(--link)}.word h4{font:700 19px/1.4 Hahmlet,serif;margin:18px 0 6px}.word p{margin:0 0 12px;max-width:68ch}.word ul{margin:0 0 12px;padding-left:22px}.word img{max-width:100%;display:block;margin:12px 0;border-radius:4px}
 .item blockquote{margin:0;font:700 19px/1.6 Hahmlet,serif}.item .t{white-space:pre-wrap;max-width:68ch}
 @media(max-width:560px){.five .cv{padding:8px 4px 5px 10px;font-size:13px}.five .cv em{display:none}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.grid .cv{padding:9px 6px 6px 12px;font-size:13px}}
 </style>
@@ -290,13 +291,13 @@ function drawLib(){
   h=r.length?`<div class="grid">${r.map(b=>`<button data-act="open" data-a="${esc(b.id)}">${cover(b)}<small>${b.pick?'선정 · ':''}${ST[b.status]||''}</small></button>`).join('')}</div>`:`<div class="empty"><h2>${all.length?'여기에 맞는 책이 없어요':'첫 책을 꽂아 보세요'}</h2>${all.length||!mine()?'':'<p>ISBN이나 제목, 저자로 책을 찾아 올릴 수 있어요.</p><button class="pri" data-act="add">책 올리기</button>'}</div>`
  }else{
   const r=all.flatMap(b=>(b[tab]||[]).map(x=>({b,x}))).filter(({b,x})=>!v||norm(b.title+b.author+(x.text||'')+(x.title||'')+(x.note||'')).includes(v)).sort((a,b)=>b.x.at-a.x.at);
-  h=r.length?r.map(({b,x})=>entry(tab,b,x,true)).join(''):`<div class="empty"><h2>${v?'찾는 기록이 없어요':'아직 기록이 없어요'}</h2>${mine()&&!v?`<p>${tab==='reports'?'독후감은 사진이나 파일로 올려요.':'책을 고르고 바로 쓸 수 있어요.'}</p>`:''}</div>`}
+  h=r.length?r.map(({b,x})=>entry(tab,b,x,true)).join(''):`<div class="empty"><h2>${v?'찾는 기록이 없어요':'아직 기록이 없어요'}</h2>${mine()&&!v?`<p>${tab==='reports'?'독후감은 워드나 사진, 파일로 올려요.':'책을 고르고 바로 쓸 수 있어요.'}</p>`:''}</div>`}
  $('lres').innerHTML=h;
 }
 function entry(k,b,x,ref){const id=`data-a="${esc(b.id)}" data-b="${esc(x.id)}"`;
  const body=k==='quotes'?`<blockquote>${esc(x.text)}</blockquote>${x.page?`<small class="mut">${esc(x.page)}쪽</small>`:''}${x.note?`<p class="t">${esc(x.note)}</p>`:''}`
  :k==='reviews'?`${x.title?`<strong>${esc(x.title)}</strong>`:''}<p class="t">${esc(x.text)}</p>`
- :`<div class="row"><strong>${esc(x.title||'독후감')}</strong>${mine()?`<span class="tag">${x.priv?'비공개':'공개'}</span>`:''}</div><div class="shots">${x.files.filter(f=>/^image/.test(f.type)).map(f=>`<a href="${esc(blob(f.id))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(blob(f.id))}" alt="${esc(f.name)}"></a>`).join('')}</div>${x.files.filter(f=>!/^image/.test(f.type)).map(f=>`<div><a class="btn" href="${esc(blob(f.id))}" target="_blank" rel="noopener">${esc(f.name)} 열기</a></div>`).join('')}`;
+ :`<div class="row"><strong>${esc(x.title||'독후감')}</strong>${mine()?`<span class="tag">${x.priv?'비공개':'공개'}</span>`:''}</div>${(x.docs||[]).map(wordView).join('')}<div class="shots">${x.files.filter(f=>!f.w&&/^image/.test(f.type)).map(f=>`<a href="${esc(blob(f.id))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(blob(f.id))}" alt="${esc(f.name)}"></a>`).join('')}</div>${x.files.filter(f=>!/^image/.test(f.type)).map(f=>`<div><a class="btn" href="${esc(blob(f.id))}" target="_blank" rel="noopener">${esc(f.name)} 열기</a></div>`).join('')}`;
  return`<article class="item">${body}<div class="row sp"><small class="mut">${ref?`<button class="txt" data-act="open" data-a="${esc(b.id)}" style="padding:0">${esc(b.title)}</button> · `:''}${day(x.at)}</small>${mine()?`<span>${k==='reports'?`<button class="txt" data-act="rpub" ${id}>${x.priv?'공개로 바꾸기':'비공개로 바꾸기'}</button>`:`<button class="txt" data-act="edit-${k}" ${id}>고치기</button>`}<button class="txt" data-act="del-${k}" ${id}>지우기</button></span>`:''}</div></article>`}
 
 /* ---------- 책 한 권 ---------- */
@@ -313,7 +314,7 @@ function drawBook(){
  ${b.status==='read'?`<label class="f">다 읽은 날<input type="date" id="fin" value="${esc(b.finished||'')}"></label>`:''}
  <div class="opt" style="flex-wrap:wrap"><div style="flex:1 1 230px"><strong>책 정보 버전 ${b.ver||1}</strong><br><small>${b.verified?'검색으로 찾은 정보예요.':'직접 입력한 정보예요. 다시 검색해 업그레이드할 수 있어요.'}</small> ${/^https:\/\//.test(b.source||'')?`<a href="${esc(b.source)}" target="_blank" rel="noopener"><small>출처</small></a>`:''}</div><button data-act="upgrade" ${A}>버전 업그레이드</button>${(b.hist||[]).length?`<button class="txt" data-act="rollback" ${A}>이전 버전으로</button>`:''}</div>`
  :`<div class="row"><span class="badge">${ST[b.status]||''}</span>${b.finished?`<small>${esc(b.finished)} 다 읽음</small>`:''}<button class="pri" data-act="take" ${A}>내 서재에 담기</button></div>`}
- ${sec('quotes','명언','명언 쓰기')}${sec('reviews','서평','서평 쓰기')}${sec('reports','독후감','파일·사진 올리기')}
+ ${sec('quotes','명언','명언 쓰기')}${sec('reviews','서평','서평 쓰기')}${sec('reports','독후감','워드·파일·사진 올리기')}
  </div>`;
  const f=$('fin');if(f)f.onchange=()=>save({...books.get(cur),finished:f.value});
  if(fk)[...$('book').querySelectorAll('[data-act]')].find(e=>e.dataset.act===fk[0]&&(e.dataset.a||'')===fk[1])?.focus();
@@ -334,10 +335,10 @@ function form(kind,o={}){
  if(!can())return;if(['quotes','reviews','reports'].includes(kind)&&!books.size){toast('먼저 책을 올려 주세요.');kind='add';o={}}
  ctl?.abort();F={kind,...o};const x=o.id&&o.book?(books.get(o.book)?.[kind]||[]).find(i=>i.id===o.id)||{}:{};
  if(kind==='setting')dlg('서재 설정',`<label class="f">서재 이름<input id="f-name" required maxlength="40" value="${esc(prof.isNew?'':prof.name)}" placeholder="예: 창가의 서재"></label><label class="f">소개<textarea id="f-intro" maxlength="300" style="min-height:80px">${esc(prof.intro)}</textarea></label>
-  <label class="opt"><input type="radio" name="pub" id="f-priv" ${prof.public?'':'checked'}><span><strong>비공개</strong><br>나만 볼 수 있고 광장에서 검색되지 않아요.</span></label><label class="opt"><input type="radio" name="pub" id="f-pub" ${prof.public?'checked':''}><span><strong>공개</strong><br>${LOCAL?'공개 주소가 만들어지고, 주소를 받은 사람은 책, 명언, 서평, 공개 독후감 제목을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.'}</span></label><button class="pri">저장</button>`);
+  <label class="opt"><input type="radio" name="pub" id="f-priv" ${prof.public?'':'checked'}><span><strong>비공개</strong><br>나만 볼 수 있고 광장에서 검색되지 않아요.</span></label><label class="opt"><input type="radio" name="pub" id="f-pub" ${prof.public?'checked':''}><span><strong>공개</strong><br>${LOCAL?'공개 주소가 만들어지고, 주소를 받은 사람은 책, 명언, 서평, 공개 독후감의 제목과 워드 글을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.'}</span></label><button class="pri">저장</button>`);
  if(kind==='quotes')dlg(o.id?'명언 고치기':'명언 쓰기',`${o.id?'':bsel(o.book)}<label class="f">명언<textarea id="f-text" required maxlength="2000">${esc(x.text)}</textarea></label><label class="f">쪽수<input id="f-page" inputmode="numeric" maxlength="12" value="${esc(x.page)}"></label><label class="f">떠오른 생각<textarea id="f-note" maxlength="2000" style="min-height:80px">${esc(x.note)}</textarea></label><button class="pri">저장</button>`);
  if(kind==='reviews')dlg(o.id?'서평 고치기':'서평 쓰기',`${o.id?'':bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label><label class="f">서평<textarea id="f-text" required maxlength="20000" style="min-height:260px">${esc(x.text)}</textarea></label><button class="pri">저장</button>`);
- if(kind==='reports')dlg('독후감 올리기',assets?`${bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120"></label><label class="f">사진 또는 파일<input type="file" id="f-files" multiple required accept="image/*,.pdf,.txt,.md"></label><label class="opt"><input type="radio" name="rp" id="f-rpriv" checked><span><strong>비공개</strong><br>나만 볼 수 있어요. 서재를 공개해도 보이지 않아요.</span></label><label class="opt"><input type="radio" name="rp" id="f-rpub"><span><strong>공개</strong><br>${LOCAL?'내 서재가 공개일 때 제목이 공개 주소에 담겨요. 사진과 파일은 담기지 않아요.':'내 서재가 공개일 때 광장에 온 사람이 볼 수 있어요.'}</span></label><small class="mut">사진, PDF, 텍스트 파일을 한 번에 10개까지 올려요. 한글(hwp)과 워드 파일은 PDF로 저장해서 올려 주세요. <span class="cloud">비공개로 두어도 올린 파일은 이 광장의 관리자가 볼 수 있어요.</span></small><button class="pri" id="f-go">올리기</button>`:'<p>이 계정에는 파일을 올릴 권한이 없어요. 광장 주인에게 편집 권한을 요청해 주세요.</p>');
+ if(kind==='reports')dlg('독후감 올리기',assets?`${bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120"></label><label class="f">워드, 사진 또는 파일<input type="file" id="f-files" multiple required accept="image/*,.docx,.pdf,.txt,.md"></label><label class="opt"><input type="radio" name="rp" id="f-rpriv" checked><span><strong>비공개</strong><br>나만 볼 수 있어요. 서재를 공개해도 보이지 않아요.</span></label><label class="opt"><input type="radio" name="rp" id="f-rpub"><span><strong>공개</strong><br>${LOCAL?'내 서재가 공개일 때 제목과 워드 글이 공개 주소에 담겨요. 사진과 다른 파일은 담기지 않아요.':'내 서재가 공개일 때 광장에 온 사람이 볼 수 있어요.'}</span></label><small class="mut">워드(docx), 사진, PDF, 텍스트 파일을 한 번에 10개까지 올려요. 워드 파일은 글과 그림을 꺼내 바로 읽을 수 있게 보여 주고, 글꼴과 쪽 모양, 원본 파일은 남기지 않아요. 한글(hwp)과 예전 워드(doc) 파일은 docx나 PDF로 저장해서 올려 주세요. <span class="cloud">비공개로 두어도 올린 파일은 이 광장의 관리자가 볼 수 있어요.</span></small><button class="pri" id="f-go">올리기</button>`:'<p>이 계정에는 파일을 올릴 권한이 없어요. 광장 주인에게 편집 권한을 요청해 주세요.</p>');
  if(kind==='add'||kind==='upgrade'){const b=o.book&&books.get(o.book);const s=o.q||'',n=isbnOf(s).length>=10?s:'';
   dlg(b?'책 정보 업그레이드':'책 올리기',`<div class="two"><label class="f">ISBN<input id="s-isbn" inputmode="numeric" maxlength="20" autocomplete="off" value="${esc(b?b.isbn:n)}"></label><label class="f">제목<input id="s-title" maxlength="200" autocomplete="off" value="${esc(b?b.title:n?'':s)}"></label><label class="f">저자<input id="s-author" maxlength="200" autocomplete="off" value="${esc(b?b.author:'')}"></label></div>
   <div class="row"><button type="button" class="pri" data-act="lookup" id="s-go">맞는 책 찾기</button><label class="btn yel">바코드 사진으로 찾기<input type="file" id="s-cam" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label><button type="button" data-act="manual">직접 입력</button></div><small class="mut">${b?'국립중앙도서관 자료에서 먼저 찾고, 없으면 '+(sample?'웹에서 도서관 표기를 찾아요. 웹 검색은 1분쯤 걸릴 수 있어요.':'직접 입력할 수 있어요.'):'국립중앙도서관 자료에서 찾아요. 제목은 앞부분부터 적어 주세요. 없는 책은 직접 입력한 뒤 버전 업그레이드로 정보를 채울 수 있어요.'}</small><div id="s-out" style="display:grid;gap:10px" aria-live="polite"></div><div id="s-end" style="display:grid;gap:16px"></div>`);$('s-cam').onchange=e=>scan(e.target.files[0])}
@@ -416,6 +417,36 @@ function endForm(man){const b=F.book&&books.get(F.book);F.man=man;
 
 async function shrink(f){if(!/^image\/(?!gif|svg)/.test(f.type)&&!/\.(heic|heif)$/i.test(f.name))return f;
  try{const m=await createImageBitmap(f),k=Math.min(1,2200/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.86))}catch{return f}}
+let mm;
+const loadMm=()=>mm??=new Promise((r,j)=>{const e=document.createElement('script');e.src='lib/mammoth.min.js';e.onload=()=>r(window.mammoth);e.onerror=()=>{mm=null;j({own:'워드 파일을 여는 도구를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'})};document.head.append(e)});
+/* 문단은 {k:'h'제목|'p'문단|'l'목록|'g'그림, r:[{t:글,f:'b'굵게·'i'기울임}]} 꼴로만 남기고 HTML은 저장하지 않는다 */
+async function word(f,up){if(f.size>32*1048576)throw{code:'too_large'};
+ const M=await loadMm(),pic=[];let html;
+ try{html=(await M.convertToHtml({arrayBuffer:await f.arrayBuffer()},{convertImage:M.images.imgElement(async i=>{pic.push(new Blob([await i.readAsArrayBuffer()],{type:i.contentType}));return{src:'i'+(pic.length-1)}})})).value}
+ catch{throw{own:`${f.name}을(를) 열지 못했어요. 암호를 풀고 워드에서 docx로 다시 저장해 주세요.`}}
+ const out=[],ids=new Map();
+ const flush=(k,r)=>{if(r.some(x=>x.t.trim()))out.push({k,r:r.splice(0)});else r.length=0};
+ const walk=(n,k,r,fm)=>{for(const c of n.childNodes){
+   if(c.nodeType===3){const l=r.at(-1);if(l&&l.f===fm)l.t+=c.data;else r.push({t:c.data,f:fm});continue}
+   const g=c.nodeName;
+   if(g==='IMG'){flush(k,r);out.push({k:'g',n:+c.getAttribute('src').slice(1)})}
+   else if(g==='BR')r.push({t:'\n',f:fm});
+   else if(g==='A'&&c.textContent==='↑')continue;
+   else if(/^(P|H\d|LI|TR)$/.test(g)){flush(k,r);const q=g[0]==='H'?'h':g==='LI'||k==='l'?'l':'p';walk(c,q,r,'');flush(q,r)}
+   else{walk(c,k,r,g==='STRONG'&&!fm.includes('b')?fm+'b':g==='EM'&&!fm.includes('i')?fm+'i':fm);if(/^T[DH]$/.test(g)&&c.nextSibling)r.push({t:' | ',f:''})}}};
+ /* 표의 칸 안 문단은 한 줄로 잇는다 */
+ const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('td p,th p').forEach(p=>p.replaceWith(...p.childNodes,' '));
+ const rest=[];walk(d.body,'p',rest,'');flush('p',rest);
+ const b=[];for(const x of out){if(x.k!=='g'){b.push(x);continue}
+  if(!ids.has(x.n)){let id='';const p=pic[x.n];if(p&&/^image\/(png|jpeg|gif|webp)$/.test(p.type)){const g=await shrink(p),r=await assets.upload(g,{type:g.type});id=r.id;up.push({id,name:'워드 그림',type:r.contentType||g.type,w:1})}ids.set(x.n,id)}
+  if(ids.get(x.n))b.push({k:'g',i:ids.get(x.n)})}
+ if(!b.length)throw{own:`${f.name}에서 글을 찾지 못했어요.`};
+ return{name:f.name.slice(0,150),b}}
+const wordView=d=>{const n=d.b.reduce((a,x)=>a+(x.r||[]).reduce((c,y)=>c+y.t.length,0),0);let u=0,h='';
+ for(const x of d.b){if((x.k==='l')!==!!u){h+=u?'</ul>':'<ul>';u=+!u}
+  const t=(x.r||[]).map(y=>{let s=esc(y.t);const f=y.f||'';if(f.includes('i'))s=`<em>${s}</em>`;return f.includes('b')?`<strong>${s}</strong>`:s}).join('');
+  h+=x.k==='g'?`<img loading="lazy" src="${esc(blob(x.i))}" alt="글 속 그림">`:x.k==='h'?`<h4>${t}</h4>`:x.k==='l'?`<li>${t}</li>`:`<p class="t">${t}</p>`}
+ return`<details class="word" ${n<=800?'open':''}><summary>${esc(d.name)} · ${n.toLocaleString()}자</summary>${h}${u?'</ul>':''}</details>`};
 async function submit(){
  if(F.kind==='share')return copyLink();
  const k=F.kind,btns=$('ff').querySelectorAll('button');fe();const lock=v=>btns.forEach(b=>b.disabled=v);
@@ -433,11 +464,15 @@ async function submit(){
   lock(true);const id=nid();if(await save({id,at:Date.now(),...d,status:$('ff').querySelector('[name=st]:checked').value,pick,verified:!F.man,ver:1,quotes:[],reviews:[],reports:[]})){done('서재에 꽂았어요.');guest?.off?.();guest=null;stf='all';tab='books';if(view!=='library')location.hash='library';draw();openBook(id)}else lock(false);return}
  const bid=F.id?F.book:$('f-book')?.value,b=books.get(bid);if(!b)return fe('책을 골라 주세요.');
  if(k==='reports'){const fs=[...$('f-files').files];if(!fs.length)return fe('파일을 골라 주세요.');if(fs.length>10)return fe('한 번에 10개까지 올릴 수 있어요.');
-  const T={pdf:'application/pdf',txt:'text/plain',md:'text/markdown'},up=[],title=$('f-title').value.trim(),priv=!$('f-rpub').checked;lock(true);
-  try{for(const f of fs){$('f-go').textContent=`${up.length+1} / ${fs.length} 올리는 중`;const g=await shrink(f),ty=/^image\//.test(g.type)?g.type:T[f.name.split('.').pop().toLowerCase()];
-    if(!ty||!['image/png','image/jpeg','image/gif','image/webp','application/pdf','text/plain','text/markdown'].includes(ty))throw{own:`${f.name}은(는) 올릴 수 없는 형식이에요. PDF나 JPG로 바꿔 주세요.`};
+  const T={pdf:'application/pdf',txt:'text/plain',md:'text/markdown'},up=[],docs=[],title=$('f-title').value.trim(),priv=!$('f-rpub').checked;lock(true);
+  try{for(const[at,f]of fs.entries()){$('f-go').textContent=`${at+1} / ${fs.length} 올리는 중`;
+    if(/\.docx$/i.test(f.name)){docs.push(await word(f,up));continue}
+    const g=await shrink(f),ty=/^image\//.test(g.type)?g.type:T[f.name.split('.').pop().toLowerCase()];
+    if(!ty||!['image/png','image/jpeg','image/gif','image/webp','application/pdf','text/plain','text/markdown'].includes(ty))throw{own:`${f.name}은(는) 올릴 수 없는 형식이에요. ${/\.(doc|hwpx?)$/i.test(f.name)?'docx나 PDF로 저장해서 올려 주세요.':'PDF나 JPG로 바꿔 주세요.'}`};
     const r=await assets.upload(g,{type:ty});up.push({id:r.id,name:f.name.slice(0,150),type:r.contentType||ty})}
-   if(!await save({...books.get(bid),reports:[...(books.get(bid).reports||[]),{id:nid(),at:Date.now(),title,files:up,priv}]}))throw{own:'독후감을 저장하지 못했어요.'};done('독후감을 올렸어요.')}
+   const nb={...books.get(bid),reports:[...(books.get(bid).reports||[]),{id:nid(),at:Date.now(),title,files:up,priv,...(docs.length?{docs}:{})}]};
+   if(docs.length&&new Blob([JSON.stringify(nb)]).size>240000)throw{own:'이 책에 담을 수 있는 글의 양을 넘었어요. 글을 나누거나 PDF로 올려 주세요.'};
+   if(!await save(nb))throw{own:'독후감을 저장하지 못했어요.'};done('독후감을 올렸어요.')}
   catch(e){up.forEach(f=>assets.delete(f.id).catch(()=>{}));lock(false);if($('f-go'))$('f-go').textContent='올리기';fe(e?.own||(e?.code==='too_large'?'파일이 너무 커요. 32MB 아래로 줄여 주세요.':e?.code==='quota_or_state'?'파일 저장 공간이 가득 찼어요.':e?.code==='unsupported_type'?e.message:e?.code==='invalid_request'?'텍스트 파일은 UTF-8로 저장해서 올려 주세요.':'올리지 못했어요. 잠시 뒤 다시 해 주세요.'))}return}
  const text=$('f-text').value.trim();if(!text)return fe('내용을 적어 주세요.');
  const x=k==='quotes'?{text,page:$('f-page').value.trim(),note:$('f-note').value.trim()}:{text,title:$('f-title').value.trim()};lock(true);
@@ -451,12 +486,12 @@ const pipe=(b,t)=>new Blob([b]).stream().pipeThrough(t);
 async function shelfLink(){
  let id=store.get('sid','');if(!id){id='s'+nid();store.set('sid',id)}
  const v={i:id,n:prof.name,d:prof.intro||'',u:Date.now(),b:[...books.values()].map(b=>[b.id,b.at,b.title,b.author,b.isbn||'',b.publisher||'',b.year||'',b.pages||'',b.category||'',b.status,b.pick?1:0,b.finished||'',
-  (b.quotes||[]).map(x=>[x.at,x.text,x.page||'',x.note||'']),(b.reviews||[]).map(x=>[x.at,x.title||'',x.text]),open_(b).reports.map(x=>[x.at,x.title||''])])};
+  (b.quotes||[]).map(x=>[x.at,x.text,x.page||'',x.note||'']),(b.reviews||[]).map(x=>[x.at,x.title||'',x.text]),open_(b).reports.map(x=>[x.at,x.title||'',(x.docs||[]).map(d=>[d.name,d.b.filter(y=>y.k!=='g').map(y=>[y.k,y.r.map(z=>[z.t,z.f])])])])])};
  const u=new Uint8Array(await new Response(pipe(JSON.stringify(v),new CompressionStream('gzip'))).arrayBuffer());let s='';
  for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));
  return location.href.split('#')[0]+'#s='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function share(){const l=await shelfLink();F={kind:'share'};
- dlg('서재 공개 주소',`<p>이 주소를 받은 사람은 로그인 없이 내 서재를 볼 수 있어요. 열어 본 서재는 그 사람의 광장에도 보이고 검색돼요.</p><label class="f">공개 주소<input id="f-link" readonly value="${esc(l)}"></label><button class="pri">주소 복사</button>${l.length>8000?`<p><strong>주소가 ${l.length.toLocaleString()}자로 길어요.</strong> 메신저에서 잘릴 수 있으니 메일이나 문서로 보내 주세요.</p>`:''}<small class="mut">주소에는 지금 서재의 모습이 담겨요. 기록을 바꾸면 주소를 새로 보내 주세요. 비공개 독후감과 독후감의 사진, 파일은 담기지 않아요. 비공개로 바꿔도 이미 보낸 주소는 계속 열려요.</small>`)}
+ dlg('서재 공개 주소',`<p>이 주소를 받은 사람은 로그인 없이 내 서재를 볼 수 있어요. 열어 본 서재는 그 사람의 광장에도 보이고 검색돼요.</p><label class="f">공개 주소<input id="f-link" readonly value="${esc(l)}"></label><button class="pri">주소 복사</button>${l.length>8000?`<p><strong>주소가 ${l.length.toLocaleString()}자로 길어요.</strong> 메신저에서 잘릴 수 있으니 메일이나 문서로 보내 주세요.</p>`:''}<small class="mut">주소에는 지금 서재의 모습이 담겨요. 기록을 바꾸면 주소를 새로 보내 주세요. 비공개 독후감과 독후감의 사진, 그림, PDF, 텍스트 파일은 담기지 않아요. 비공개로 바꿔도 이미 보낸 주소는 계속 열려요.</small>`)}
 async function copyLink(){const i=$('f-link');i.select();let y=true;try{await navigator.clipboard.writeText(i.value)}catch{y=document.execCommand('copy')}toast(y?'공개 주소를 복사했어요.':'복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.')}
 /* 받은 주소는 남이 만든 자료이므로 정해진 항목만 글자와 숫자로 바꿔 받는다 */
 async function readLink(s){
@@ -465,7 +500,7 @@ async function readLink(s){
  const v=JSON.parse(await new Blob(a).text()),t=(x,m)=>String(x??'').slice(0,m),at=x=>+x||0,ar=x=>Array.isArray(x)?x:[],id=x=>/^[a-z0-9]{6,40}$/.test(x)?x:nid();
  if(!/^s[a-z0-9]{6,40}$/.test(v.i)||!Array.isArray(v.b))throw 0;
  return{id:v.i,name:t(v.n,40)||'이름 없는 서재',intro:t(v.d,300),updated:at(v.u),books:v.b.slice(0,5000).filter(Array.isArray).map(b=>({id:id(b[0]),at:at(b[1]),title:t(b[2],200),author:t(b[3],200),isbn:isbnOf(t(b[4],20)),publisher:t(b[5],200),year:t(b[6],20),pages:t(b[7],20),category:t(b[8],100),status:Object.hasOwn(ST,b[9])?b[9]:'want',pick:!!b[10],finished:t(b[11],10),
-  quotes:ar(b[12]).map(x=>({id:nid(),at:at(x[0]),text:t(x[1],2000),page:t(x[2],12),note:t(x[3],2000)})),reviews:ar(b[13]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),text:t(x[2],20000)})),reports:ar(b[14]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),files:[]}))}))}}
+  quotes:ar(b[12]).map(x=>({id:nid(),at:at(x[0]),text:t(x[1],2000),page:t(x[2],12),note:t(x[3],2000)})),reviews:ar(b[13]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),text:t(x[2],20000)})),reports:ar(b[14]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),files:[],docs:ar(x[2]).slice(0,10).map(d=>({name:t(d[0],150),b:ar(d[1]).map(y=>({k:['h','l'].includes(y[0])?y[0]:'p',r:ar(y[1]).map(z=>({t:t(z[0],80000),f:t(z[1],2)}))}))}))}))}))}}
 async function openLink(s){history.replaceState(null,'','#plaza');
  let v;try{v=await readLink(s)}catch{return toast('서재 주소가 잘렸거나 맞지 않아요. 주소를 다시 받아 주세요.')}
  await connected;if(v.id===store.get('sid',''))return A.golib();

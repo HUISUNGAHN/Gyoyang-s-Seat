@@ -22,9 +22,9 @@ GitHub 주소에서는 기록이 지금 쓰는 브라우저에만 저장되고, 
 - `index.html`: 앱 전체 화면과 동작
 - `plaza-books.json`: 광장에 기본으로 꽂힌 책 500권 (역사, 문학, 수학, 과학 각 100권, 종교, 철학 각 50권)
 - `nlk/`: 책 찾기에 쓰는 국립중앙도서관 자료 2,138,521권. `t*.txt`은 제목순, `i*.txt`은 ISBN순 색인이며 gzip으로 줄여 둠
-- `audio/`: 클래식 9곡 (공개 악보를 컴퓨터 악기로 연주한 MP3)
+- `music/`: 클래식 9곡의 실제 연주 녹음 (MP3로 변환). 왕벌의 비행은 앱이 직접 연주
 - `lib/zxing.min.js`: 사진 속 ISBN 바코드와 QR을 읽는 라이브러리 (Apache-2.0)
-- `tools/`: 도서 자료와 음원을 만든 스크립트
+- `tools/`: 도서 자료를 만들고 음원을 변환한 스크립트
 
 ## 알아 두기
 
@@ -36,8 +36,12 @@ GitHub 주소에서는 기록이 지금 쓰는 브라우저에만 저장되고, 
 ## 출처
 
 - 도서 자료: [국립중앙도서관 도서 정보](https://huggingface.co/datasets/Bingsu/national_library_of_korea_book_info) (공공누리 제1유형, 가공하여 사용)
-- 악보
-  - [Mutopia Project](https://github.com/MutopiaProject/MutopiaProject): 베토벤 교향곡 5번과 7번, 바흐, 드뷔시 (CC0 1.0), 쇼팽 녹턴 (CC BY-SA 4.0, 입력 Renato Biolcati Rinaldi)
-  - [PDMX](https://huggingface.co/datasets/openmusic/pdmx): 차이콥스키, 라흐마니노프, 모차르트, 생상스 (CC0 1.0). 차이콥스키와 라흐마니노프는 자료의 박자 오류를 고쳐 썼습니다.
-- `audio/nocturne.mp3`는 CC BY-SA 4.0, 나머지 `audio/` 파일은 CC0 1.0입니다.
-- 음색: MuseScore General SoundFont (MIT)
+- 녹음 (모두 Wikimedia Commons, MP3로 변환)
+  - 베토벤 교향곡 5번 1악장: 풀다 교향악단, 지휘 지몬 신들러 (퍼블릭 도메인)
+  - 꽃의 왈츠: 미국 공군 군악대 (퍼블릭 도메인)
+  - 쇼팽 녹턴 Op. 9 No. 2: Membeth (CC0 1.0)
+  - 라흐마니노프 피아노 협주곡 2번: Musopen (퍼블릭 도메인). 3악장 파일은 뒤에 이어지는 박수와 다른 곡을 잘라 냄
+  - 바흐 프렐류드, 베토벤 교향곡 7번 2악장, 백조: 존 미셸 (CC BY-SA 3.0)
+  - 모차르트 클라리넷 협주곡 2악장: Al Goldstein Collection, Pandora Music (CC BY-SA 2.0)
+  - 달빛: 라우런스 후드하르트 (퍼블릭 도메인)
+- 곡마다 원본 녹음과 라이선스 링크는 앱의 클래식 화면에 있습니다.

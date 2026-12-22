@@ -1,4 +1,5 @@
-import pickle,re,json,os,shutil
+import pickle,re,json,os,shutil,gzip
+out=lambda p,t:open(p+'.gz','wb').write(gzip.compress(t.encode(),9,mtime=0))
 # Titles, authors and publishers are kept exactly as the National Library writes them; only runs of blanks are joined.
 A=pickle.load(open('/root/w/nlk/A.pkl','rb'))
 KR=re.compile('[^0-9a-z\uac00-\ud7a3\u3131-\u318e\u4e00-\u9fff]');key=lambda s:KR.sub('',s.lower())
@@ -18,12 +19,12 @@ ix=dict(n=len(L),t=[],i=[]);N=[];cur=[];sz=0
 def flush():
     global cur,sz
     if not cur:return
-    n=len(ix['t']);ix['t'].append(cur[0][0]);open(f'{D}/t{n}.json','w').write('[\n'+',\n'.join(json.dumps(x[1:],ensure_ascii=False,separators=(',',':')) for x in cur)+'\n]');N.extend((x[4],n) for x in cur);cur=[];sz=0
+    n=len(ix['t']);ix['t'].append(cur[0][0]);out(f'{D}/t{n}.json','[\n'+',\n'.join(json.dumps(x[1:],ensure_ascii=False,separators=(',',':')) for x in cur)+'\n]');N.extend((x[4],n) for x in cur);cur=[];sz=0
 for x in L:
     cur.append(x);sz+=len(''.join(x[1:]).encode())+14
-    if sz>1_200_000:flush()
+    if sz>2_400_000:flush()
 flush();N.sort()
-for k in range(0,len(N),42000):
-    p=N[k:k+42000];n=len(ix['i']);ix['i'].append(p[0][0]);open(f'{D}/i{n}.json','w').write('[\n'+',\n'.join(f'["{a}",{b}]' for a,b in p)+'\n]')
+for k in range(0,len(N),84000):
+    p=N[k:k+84000];n=len(ix['i']);ix['i'].append(p[0][0]);out(f'{D}/i{n}.json','[\n'+',\n'.join(f'["{a}",{b}]' for a,b in p)+'\n]')
 json.dump(ix,open(D+'/index.json','w'),ensure_ascii=False,separators=(',',':'))
 print(ix['n'],len(ix['t']),len(ix['i']),'skip',skip)

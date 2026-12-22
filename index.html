@@ -277,7 +277,7 @@ function visit(id,bid){if(id===uid){guest=null;location.hash='library';go('libra
 /* ---------- 서재 ---------- */
 function drawLib(){
  const all=list(),p=guest||prof,v=norm($('lq').value);
- $('lhd').innerHTML=`<div class="row"><h1>${esc(p.name)}</h1>${mine()?`${LOCAL&&prof.public?'<button data-act="share">공개 주소 받기</button>':''}<button class="yel" data-act="setting">서재 설정</button>`:`${LOCAL?'<button data-act="forget">내 광장에서 빼기</button>':''}<button class="yel" data-act="plaza">광장으로</button>`}</div><p>${guest?'':`<span class="badge">${prof.public?'공개 서재':'비공개 서재'}</span> `}${esc(p.intro)}</p>`;
+ $('lhd').innerHTML=`<div class="row"><h1>${esc(p.name)}</h1>${mine()?`${LOCAL&&prof.public?'<button data-act="share">공개 주소 받기</button>':''}<button class="yel" data-act="setting">서재 설정</button>`:`${LOCAL?'<button data-act="forget">내 광장에서 빼기</button>':''}<button class="yel" data-act="plaza">광장으로</button>`}</div><p>${guest?'':`<span class="badge">${prof.public?'공개 서재':'비공개 서재'}</span> `}${esc(p.intro)}</p>${mine()&&db&&profReady?`<div class="row" style="margin-top:12px">${prof.public?'<button data-act="hideLib">비공개로 바꾸기</button>':'<button class="yel" data-act="openLib">공개하기</button>'}</div>`:''}`;
  const picks=all.filter(b=>b.pick);
  $('five').innerHTML=[0,1,2,3,4].map(i=>picks[i]?`<button data-act="open" data-a="${esc(picks[i].id)}" aria-label="${esc(picks[i].title)}">${cover(picks[i])}</button>`:'<div class="slot" aria-label="빈자리">빈자리</div>').join('');
  for(const b of $('ltab').children)b.setAttribute('aria-selected',b.dataset.a===tab);
@@ -523,7 +523,10 @@ const A={
  putcat(a){addFound(CAT[+a])},putdb(a){addFound(R.list[+a])},
  async rpub(a,i){if(!can())return;const b=books.get(a),x=b.reports.find(y=>y.id===i);if(x&&await save({...b,reports:b.reports.map(y=>y.id===i?{...y,priv:!x.priv}:y)},!x.priv))toast(x.priv?(prof.public?'이 독후감을 공개했어요.':'공개로 바꿨어요. 서재를 공개하면 보여요.'):'이 독후감을 비공개로 바꿨어요.')},
  pk(a){pk=a;pn=30;for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a===a);draw()},
- share(){if(can())share()},forget(){const id=guest.id;A.plaza();queue(async()=>{const c=db.doc('shelves/'+id);for(const d of(await c.collection('books').get()).docs)await c.collection('books').doc(d.id).delete();await c.delete()}).then(()=>toast('내 광장에서 뺐어요.'),e=>toast(why(e)))},
+ share(){if(can())share()},
+ openLib(){if(!can())return;if(prof.isNew){form('setting');$('f-pub').checked=true;return}
+  ask('서재 공개하기',LOCAL?'공개 주소가 만들어지고, 주소를 받은 사람은 책, 명언, 서평, 공개 독후감의 제목과 워드 글을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.','공개하기',async()=>{if(await saveProf({name:prof.name,intro:prof.intro,public:true})){if(LOCAL)share();else toast('서재를 광장에 공개했어요.')}})},
+ async hideLib(){if(can()&&await saveProf({name:prof.name,intro:prof.intro,public:false}))toast(LOCAL?'비공개 서재로 바꿨어요. 이미 보낸 주소는 계속 열려요.':'비공개 서재로 바꿨어요.')},forget(){const id=guest.id;A.plaza();queue(async()=>{const c=db.doc('shelves/'+id);for(const d of(await c.collection('books').get()).docs)await c.collection('books').doc(d.id).delete();await c.delete()}).then(()=>toast('내 광장에서 뺐어요.'),e=>toast(why(e)))},
  golib(){guest=null;location.hash='library';go('library');scrollTo(0,0)},plaza(){if(location.hash!=='#plaza')location.hash='plaza';route();scrollTo(0,0)},visit,
  setting(){form('setting')},add(a){form('add',{q:a||''})},tab(a){tab=a;draw()},stf(a){stf=a;draw()},ladd(){form(tab==='books'?'add':tab)},
  open:openBook,close(){$('book').close()},fclose(){$('form').close()},lookup,stop(){ctl?.abort()},manual(){ctl?.abort();$('s-out').innerHTML='';endForm(true)},

@@ -1,5 +1,6 @@
-import pickle,re,json,os,shutil,gzip
-out=lambda p,t:open(p+'.gz','wb').write(gzip.compress(t.encode(),9,mtime=0))
+import pickle,re,json,os,shutil,gzip,base64
+# gzip kept as base64 text: every visitor can load .txt, but not every one can load .gz
+out=lambda p,t:open(p.replace('.json','.txt'),'wb').write(base64.b64encode(gzip.compress(t.encode(),9,mtime=0)))
 # Titles, authors and publishers are kept exactly as the National Library writes them; only runs of blanks are joined.
 A=pickle.load(open('/root/w/nlk/A.pkl','rb'))
 KR=re.compile('[^0-9a-z\uac00-\ud7a3\u3131-\u318e\u4e00-\u9fff]');key=lambda s:KR.sub('',s.lower())

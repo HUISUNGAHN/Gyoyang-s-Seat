@@ -353,8 +353,10 @@ async function findBooks(o,signal){
   return f}
 /* 도서 자료(국립중앙도서관): 제목순 조각 t*.json과 ISBN순 조각 i*.json을 필요한 만큼만 읽는다 */
 const DB={ix:null,m:new Map()};
-/* 조각은 gzip으로 줄여 두고 브라우저가 푼다 */
-const unzip=async u=>{const r=await fetch(u);if(!r.ok)throw r;const b=await r.blob(),h=new Uint8Array(await b.slice(0,2).arrayBuffer());return(h[0]===31&&h[1]===139?new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))):new Response(b)).json()};
+/* 조각은 gzip으로 줄여 글자(base64)로 담아 두고 브라우저가 푼다 */
+const unzip=async u=>{const r=await fetch(u);if(!r.ok)throw r;if(!u.endsWith('.txt'))return r.json();
+ const t=atob((await r.text()).trim()),b=new Uint8Array(t.length);for(let i=0;i<b.length;i++)b[i]=t.charCodeAt(i);
+ return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json()};
 const getJ=f=>{if(!DB.m.has(f))DB.m.set(f,unzip('nlk/'+f).catch(e=>{DB.m.delete(f);throw e}));return DB.m.get(f)};
 const dbIx=()=>getJ('index.json');
 const at=(a,k)=>{let l=0,h=a.length;while(l<h){const m=l+h>>1;a[m]<=k?l=m+1:h=m}return l-1};
@@ -366,8 +368,8 @@ async function findLocal({isbn='',title='',author=''},only=false){
  const a=key(author),n=isbn&&to13(isbn);
  const own=CAT.filter(b=>n?b.n===n:(title||a)&&(!title||key(b.t).includes(key(title)))&&(!a||key(b.a).includes(a))).map(b=>({title:b.t,author:b.a,publisher:b.p||'',isbn:b.n||'',year:'',pages:'',category:b.c,summary:'',source:''}));
  let out=[];const ix=await dbIx();
- if(n){const k=at(ix.i,n);if(k>=0){const h=(await getJ(`i${k}.json.gz`)).find(x=>x[0]===n);if(h)out=(await getJ(`t${h[1]}.json.gz`)).filter(x=>x[3]===n).map(rec)}}
- else if(key(title)){const q=key(title);for(let k=Math.max(0,ix.t.indexOf(q)>0?ix.t.indexOf(q)-1:at(ix.t,q)),c=0;k<ix.t.length&&c<8&&out.length<60;k++,c++){if(ix.t[k]>q&&!ix.t[k].startsWith(q))break;for(const x of await getJ(`t${k}.json.gz`))if(tkey(x[0]).startsWith(q)&&(!a||key(x[1]).includes(a)))out.push(rec(x))}}
+ if(n){const k=at(ix.i,n);if(k>=0){const h=(await getJ(`i${k}.txt`)).find(x=>x[0]===n);if(h)out=(await getJ(`t${h[1]}.txt`)).filter(x=>x[3]===n).map(rec)}}
+ else if(key(title)){const q=key(title);for(let k=Math.max(0,ix.t.indexOf(q)>0?ix.t.indexOf(q)-1:at(ix.t,q)),c=0;k<ix.t.length&&c<8&&out.length<60;k++,c++){if(ix.t[k]>q&&!ix.t[k].startsWith(q))break;for(const x of await getJ(`t${k}.txt`))if(tkey(x[0]).startsWith(q)&&(!a||key(x[1]).includes(a)))out.push(rec(x))}}
  /* 같은 ISBN이면 국립중앙도서관 표기를 쓰고 광장의 분야만 옮긴다 */
  const by=new Map(own.filter(b=>b.isbn).map(b=>[b.isbn,b])),seen=new Set(),nl=out.filter(b=>!seen.has(b.isbn)&&seen.add(b.isbn)).map(b=>({...b,category:by.get(b.isbn)?.category||''}));
  return[...nl.filter(b=>b.category),...(only?[]:own.filter(b=>!seen.has(b.isbn))),...nl.filter(b=>!b.category)].slice(0,40)}

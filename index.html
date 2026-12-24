@@ -35,7 +35,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 #note{background:var(--yel);color:var(--dark);padding:10px 0}
 </style>
 <header id="top"><div class="wrap"><b>교양이의 자리</b>
-<nav aria-label="주 메뉴"><a href="#plaza">광장</a><a href="#library">내 서재</a></nav>
+<nav aria-label="주 메뉴"><a href="#plaza">광장</a><a href="#library">내 서재</a><a href="#classic">음악</a></nav>
 <button id="mp" data-act="play" hidden>음악 멈춤</button>
 <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div></header>
 <div id="note" role="status" hidden><div class="wrap"></div></div>
@@ -70,7 +70,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 .cv strong{overflow:hidden;font-weight:700;max-height:6.5em}
 .hit .cv{width:76px;padding:9px 5px 5px 12px;font-size:13px}.hit .cv em{display:none}
 .local .cloud{display:none}
-.hits{gap:0 28px}.mbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;padding:12px 16px calc(14px + env(safe-area-inset-bottom));pointer-events:none}.mbar button{pointer-events:auto;min-height:54px;padding:0 30px;font-weight:700;box-shadow:0 6px 20px rgba(43,13,21,.28)}
+.hits{gap:0 28px}
 .empty{padding:28px;background:var(--pink);border-radius:8px;display:grid;gap:12px;justify-items:start;margin-top:16px}
 </style>
 <section id="plaza">
@@ -79,7 +79,6 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
   <div class="seg" id="pseg"><button data-act="pk" data-a="all" aria-pressed="true">전체</button><button data-act="pk" data-a="lib" aria-pressed="false">서재</button><button data-act="pk" data-a="book" aria-pressed="false">책</button></div></div>
   <div class="street" id="street" tabindex="0" aria-label="서재 거리"></div><div class="ground"></div></div>
  <div class="wrap body"><div id="pres"></div><p class="mut" style="margin-top:40px;font-size:13px">도서 자료: <a href="https://huggingface.co/datasets/Bingsu/national_library_of_korea_book_info" target="_blank" rel="noopener" style="color:inherit">국립중앙도서관 도서 정보</a> (공공누리 제1유형)</p></div>
- <div class="mbar"><button class="yel" id="mgo" data-act="music">클래식 10곡 감상하기</button></div>
 </section>
 
 <style>
@@ -110,6 +109,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 
 <style>
 #classic .stage{background:var(--yel);color:var(--dark)}#classic .wrap{padding-block:26px}
+#insts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 36px;margin-top:10px}.ins{padding:20px 0;border-bottom:1.5px solid var(--line);display:grid;gap:8px;align-content:start}.ins dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.ins dt{color:var(--mut)}.ins dd{margin:0}.rng{height:10px;border-radius:5px;background:var(--pink);position:relative}.rng i{position:absolute;inset:0 auto 0 var(--a);width:var(--b);border-radius:5px;background:var(--red)}
 #roll{display:block;width:100%;height:clamp(230px,40vh,380px)}
 .ctl [aria-pressed=true]{background:#a51b33}@media(max-width:560px){.ctl #seek{grid-column:1/-1;grid-row:2}.ctl #clock{justify-self:end}}.ctl{display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:center}.ctl button{background:var(--dark);color:#fff;min-width:96px}
 input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage input[type=range]{accent-color:#a51b33}
@@ -118,17 +118,20 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
 .tag{display:inline-block;padding:1px 9px;border-radius:4px;background:var(--pink);font-size:14px}
 </style>
 <section id="classic" hidden>
- <div class="stage"><div class="wrap"><div class="row sp"><strong>광장의 클래식</strong><button data-act="plaza">광장으로</button></div><h1 id="mt" style="margin-top:14px"></h1><p id="mc"></p></div>
+ <div class="stage"><div class="wrap"><strong>음악 › 클래식</strong><h1 id="mt" style="margin-top:14px"></h1><p id="mc"></p></div>
   <canvas id="roll" role="img" aria-label="연주 흐름"></canvas>
   <div class="wrap ctl"><button data-act="play" id="pl">재생</button><button data-act="rep" id="loop" aria-pressed="false">반복 꺼짐</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="재생 위치"><span id="clock">0:00</span></div></div>
- <div class="wrap"><h2>클래식 10곡</h2><ol id="works"></ol><div class="opts">
+ <div class="wrap"><div class="seg" id="ctabs" role="tablist" style="margin:0 0 24px"><button role="tab" data-act="ctab" data-a="hear" aria-selected="true">클래식 듣기</button><button role="tab" data-act="ctab" data-a="about" aria-selected="false">클래식 설명</button></div>
+ <div id="c-about" hidden><h2>클래식은 어떤 음악인가요</h2><p style="max-width:68ch;margin-top:10px">클래식은 유럽에서 여러 세기에 걸쳐 악보로 남겨 전해 온 음악이에요. 혼자 연주하는 곡부터 많은 악기가 함께하는 교향곡, 노래와 연극이 어우러진 오페라까지 있어요. 악기마다 음의 높이와 빛깔이 달라서, 그 차이를 알고 들으면 곡이 더 또렷하게 들려요.</p>
+  <h2 style="margin-top:34px">대표 악기 10가지</h2><p class="mut" style="max-width:68ch;margin-top:8px">막대는 피아노 건반 전체에서 그 악기가 흔히 쓰는 높이예요. 왼쪽이 낮은 음, 오른쪽이 높은 음이에요. 가장 높은 음은 연주자에 따라 달라요.</p><div id="insts"></div></div>
+ <div id="c-hear"><h2 id="wn"></h2><ol id="works"></ol><div class="opts">
   <label class="bee">악기<select id="inst"><option value="piano">피아노</option><option value="violin">바이올린</option><option value="flute">피리</option></select></label>
   <label class="bee"><span>빠르기 <span id="bpmv">160</span></span><input type="range" id="bpm" min="70" max="190" value="160"></label>
   <label>음량<input type="range" id="vol" min="0" max="100" value="70"></label></div>
   <p style="margin-top:20px;max-width:68ch" id="mnote"></p><p style="max-width:68ch">다른 화면으로 옮겨도 계속 들으며 기록할 수 있어요.</p>
   <h2 style="margin-top:34px">다른 연주로 듣기</h2>
   <div class="row" style="margin-top:12px"><label class="btn">내 음악 파일 고르기<input type="file" id="af" accept="audio/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label><a class="btn" target="_blank" rel="noopener" id="yt" href="https://www.youtube.com/results?search_query=Flight+of+the+Bumblebee">유튜브에서 연주 찾기</a></div>
-  <p class="mut" id="afn" style="margin-top:8px">고른 파일은 이 기기에서만 재생되고 올라가지 않아요.</p><audio id="au" controls hidden style="width:100%;margin-top:10px"></audio><audio id="tr" preload="none"></audio></div>
+  <p class="mut" id="afn" style="margin-top:8px">고른 파일은 이 기기에서만 재생되고 올라가지 않아요.</p><audio id="au" controls hidden style="width:100%;margin-top:10px"></audio></div><audio id="tr" preload="none"></audio></div>
 </section>
 </main>
 
@@ -175,14 +178,32 @@ const WORKS=[
 {"t": "클라리넷 협주곡 2악장", "by": "볼프강 아마데우스 모차르트", "q": "Mozart Clarinet Concerto Adagio", "perf": "앨 골드스타인 컬렉션, Pandora Music (연주자 표기 없음)", "page": "https://commons.wikimedia.org/wiki/File:Wolfgang_Amadeus_Mozart_-_Clarinet_Concerto_-_2._Adagio.ogg", "lic": "CC BY-SA 2.0", "licUrl": "https://creativecommons.org/licenses/by-sa/2.0/", "parts": [{"f": "music/mozart.mp3", "l": "", "s": 453, "pk": "323423342676956753343333433355559946344343423324344333323324466475653223233233423323234342656668564332324333433321223320"}]},
 {"t": "교향곡 7번 2악장", "by": "루트비히 판 베토벤", "q": "Beethoven Symphony No. 7 Allegretto", "perf": "존 미셸 (첼로)", "page": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Allegretto.ogg", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "parts": [{"f": "music/beethoven7.mp3", "l": "", "s": 660, "pk": "311212111111122221211112233334446768876655433344555444544554234452232333323334211122222123599872344454333618112312313131"}]},
 {"t": "달빛", "by": "클로드 드뷔시, 〈베르가마스크 모음곡〉 중에서", "q": "Debussy Clair de Lune", "perf": "라우런스 후드하르트 (피아노)", "page": "https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg", "lic": "퍼블릭 도메인", "licUrl": "", "parts": [{"f": "music/clair.mp3", "l": "", "s": 304, "pk": "123243232222344455465434335457899883314556653656433444334334556765457786433323321312123343454444465533555244333322222110"}]},
-{"t": "백조", "by": "카미유 생상스, 〈동물의 사육제〉 중에서", "q": "Saint-Saens The Swan", "perf": "존 미셸 (첼로)", "page": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "parts": [{"f": "music/swan.mp3", "l": "", "s": 156, "pk": "133334443433334467433344444555669544334585554334544434457984344577896334423432234595878777664324542224322111222222211100"}]}
+{"t": "백조", "by": "카미유 생상스, 〈동물의 사육제〉 중에서", "q": "Saint-Saens The Swan", "perf": "존 미셸 (첼로)", "page": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "parts": [{"f": "music/swan.mp3", "l": "", "s": 156, "pk": "133334443433334467433344444555669544334585554334544434457984344577896334423432234595878777664324542224322111222222211100"}]},
+{"t": "공주는 잠 못 이루고 (네순 도르마)", "by": "자코모 푸치니, 오페라 〈투란도트〉 3막 중에서", "q": "Puccini Nessun dorma", "perf": "아우렐리아노 페르틸레 (테너), 1927년 1월 24일 밀라노 녹음", "page": "", "lic": "", "licUrl": "", "parts": [{"f": "music/nessun.mp3", "l": "", "s": 183, "pk": "011478332211433333355556533433211246534676669545645533564486322445856542211223333435866696665333345764776567666575677650"}], "cloud": true}
 ];
+
+/* ---------- 악기 설명: 음역은 소리 나는 높이(미디 번호), g는 듣기 좋은 곡의 파일 이름 ---------- */
+const INS=[
+['바이올린','현악기',55,100,'밝고 노래하는 듯한 소리예요. 오케스트라에서 가락을 가장 자주 맡아요.','굵고 깊어서 힘이 느껴져요.','맑고 날카롭게 빛나서 멀리까지 들려요.','beethoven5','현악기가 클라리넷과 함께 여는 첫머리'],
+['비올라','현악기',48,84,'바이올린보다 조금 크고, 소리는 더 어둡고 차분해요. 가운데 소리를 채워요.','약간 거칠고 그윽해요.','코가 막힌 듯한 독특한 빛깔이라 쓸쓸하게 들려요.','beethoven5','바이올린과 첼로 사이를 메우는 가운데 소리'],
+['첼로','현악기',36,76,'사람의 목소리와 닮은 따뜻하고 풍부한 소리예요.','묵직하고 넉넉하게 울려요.','간절하게 노래하는 듯해요.','swan','처음부터 끝까지 가락을 노래하는 첼로'],
+['콘트라베이스','현악기',28,59,'현악기 가운데 가장 크고 낮아요. 음악의 바닥을 받쳐요.','몸으로 느껴질 만큼 깊고 어두워요.','둥글고 조금 답답한 듯 부드러워요.','beethoven5','센 부분에서 첼로와 함께 받치는 낮은 소리'],
+['플루트','목관악기',60,96,'숨결이 섞인 맑고 가벼운 소리예요. 새소리에 자주 쓰여요.','부드럽고 공기가 많이 섞여 여려요.','밝고 또렷하게 반짝여요.','rach','2악장 첫머리에서 피아노 위로 노래하는 플루트'],
+['오보에','목관악기',58,89,'겹으로 된 리드를 떨게 해서 내는 또렷하고 애틋한 소리예요. 오케스트라가 음을 맞출 때 기준이 되는 라 음을 내요.','굵고 콧소리처럼 진해요.','가늘고 맑아져요.','beethoven5','중간에 다른 악기가 멈추고 혼자 노래하는 오보에'],
+['클라리넷','목관악기',50,94,'여린 소리부터 센 소리까지 폭이 넓고 매끄러워요.','어둡고 그윽하게 울려요.','밝고 힘차며, 아주 높으면 날카로워요.','mozart','오케스트라 앞에서 혼자 노래하는 클라리넷'],
+['호른','금관악기',35,77,'둥글고 넓게 퍼지는 소리예요. 사냥 나팔에서 나와 숲과 먼 곳을 떠올리게 해요.','어둡고 묵직해요.','빛나고 당당하지만 실수하기 쉬워 어려운 음이에요.','beethoven5','둘째 주제를 알리는 호른의 부름'],
+['트럼펫','금관악기',52,82,'곧고 힘찬 소리예요. 승리나 축제를 알릴 때 자주 쓰여요.','어둡고 조금 거칠어요.','화려하고 눈부시게 뚫고 나와요.','beethoven5','모두 함께 세게 연주할 때 더해지는 트럼펫'],
+['피아노','건반악기',21,108,'건반이 망치를 움직여 줄을 때려요. 음역이 가장 넓고, 여러 음을 한꺼번에 내며, 친 뒤에는 소리가 차츰 사라져요.','길고 깊게 울려요.','짧고 맑게 방울처럼 울려요.','clair','혼자서 가락과 반주를 모두 맡는 피아노']];
+const pitch=m=>['도','도♯','레','미♭','미','파','파♯','솔','라♭','라','시♭','시'][m%12]+((m/12|0)-1);
+function drawIns(){$('insts').innerHTML=INS.map(([n,k,a,b,all,lo,hi,g,why])=>{const i=WORKS.findIndex(w=>w.parts[0].f==='music/'+g+'.mp3'),on=i===ti&&active();
+ return`<article class="ins"><div class="row"><h3>${n}</h3><span class="tag">${k}</span></div><p>${all}</p><div class="rng" style="--a:${(a-21)/87*100}%;--b:${(b-a)/87*100}%" role="img" aria-label="음역 ${pitch(a)}부터 ${pitch(b)}까지"><i></i></div><dl><dt>음역</dt><dd>${pitch(a)}부터 ${pitch(b)}까지</dd><dt>낮은 음</dt><dd>${lo}</dd><dt>높은 음</dt><dd>${hi}</dd></dl>${i<0?'':`<div class="row"><button data-act="track" data-a="${i}" data-b="0" data-ins aria-pressed="${on}">${on?'멈춤':esc(WORKS[i].t)+' 듣기'}</button><small class="mut" style="flex:1 1 180px">${why}</small></div>`}</article>`}).join('')}
 
 /* ---------- 상태 ---------- */
 let db,uid,assets,sample,web=false,ready=false,profReady=false,dead='';
 let prof={name:'내 서재',intro:'',public:false,isNew:true},books=new Map(),shelves=[],plazaReady=false;
 /* ---------- 클로드 밖에서 열었을 때: 기록은 localStorage, 파일은 IndexedDB에 둔다 ---------- */
 const LOCAL=!window.claude&&!/claude/.test(location.hostname);
+for(let i=WORKS.length;i--;)if(LOCAL&&WORKS[i].cloud)WORKS.splice(i,1);
 const LF=new Map();
 const blob=id=>LOCAL?LF.get(id)||'#':'/_blob/'+id;
 function localKit(){
@@ -538,14 +559,14 @@ async function openLink(s){history.replaceState(null,'','#plaza');
 
 /* ---------- 이동과 클릭 ---------- */
 function resetPlaza(){clearTimeout(rt);R=null;pk='all';cat='';pn=30;$('pq').value='';for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a==='all');$('street').scrollLeft=0;requestAnimationFrame(()=>scrollTo(0,0))}
-function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;for(const s of['plaza','library','classic'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+(v==='classic'?'plaza':v)&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint()}
+function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;for(const s of['plaza','library','classic'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+v&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint()}
 function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))openLink(h.slice(2));const v=['plaza','library','classic'].includes(h)?h:'plaza';if(guest){guest.off?.();guest=null}go(v)}
 addEventListener('hashchange',route);
 document.querySelector('#top nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){e.preventDefault();route()}});
 const A={
  tune(a,k){const same=ti===+a&&$('inst').value===k,on=active();if(on)halt();if(same&&on)return;$('inst').value=k;store.set('inst',k);if(ti===+a){drawWorks();ui()}else pickTrack(+a,0);start()},
  rep(){const v=$('loop').getAttribute('aria-pressed')!=='true';store.set('loop',v);loopUi(v)},
- deep(){F.deep=true;lookup()},music(){location.hash='classic';go('classic');scrollTo(0,0)},track(a,b){const same=ti===+a&&pi===+b,on=active();if(on)halt();if(same&&on)return;pickTrack(+a,+b);start()},
+ deep(){F.deep=true;lookup()},ctab(a){for(const b of $('ctabs').children)b.setAttribute('aria-selected',b.dataset.a===a);$('c-hear').hidden=a!=='hear';$('c-about').hidden=a!=='about'},track(a,b){const same=ti===+a&&pi===+b,on=active();if(on)halt();if(same&&on)return;pickTrack(+a,+b);start()},
  cat(a){cat=a;pn=30;draw()},more(){pn+=60;draw()},
  putcat(a){addFound(CAT[+a])},putdb(a){addFound(R.list[+a])},
  rpub(a,i){if(!can())return;const x=books.get(a).reports.find(y=>y.id===i);if(!x)return;
@@ -625,9 +646,9 @@ function pickTrack(a,b){halt();pos=0;ti=a;pi=b;if(!bee()){tr.dataset.f=P().f;tr.
 /* 곡이 끝나면 멈춘다. 반복이 켜져 있을 때만 같은 곡을 처음부터 다시 튼다 */
 const looping=()=>$('loop').getAttribute('aria-pressed')==='true',loopUi=v=>{$('loop').setAttribute('aria-pressed',v);$('loop').textContent=v?'반복 켜짐':'반복 꺼짐'};loopUi(store.get('loop',false));
 function ended(){if(!looping())return ui();if(!bee())tr.currentTime=0;start()}
-function drawWorks(){$('mt').textContent=W().t;$('mc').textContent=W().by+(P().l?' · '+P().l:'');document.querySelectorAll('.bee').forEach(e=>e.hidden=!bee());
+function drawWorks(){$('wn').textContent=`클래식 ${WORKS.length}곡`;drawIns();$('mt').textContent=W().t;$('mc').textContent=W().by+(P().l?' · '+P().l:'');document.querySelectorAll('.bee').forEach(e=>e.hidden=!bee());
  const n=$('mnote');n.textContent=bee()?'이 앱을 위해 짧게 편곡해 브라우저가 바로 연주하는 소리예요.':'연주: '+W().perf+' · ';
- if(!bee())n.append(link(W().page,'녹음 출처'),' · ',W().licUrl?link(W().licUrl,W().lic):W().lic,' (MP3로 변환)');
+ if(!bee()&&!W().page)n.append('직접 올린 음원');else if(!bee())n.append(link(W().page,'녹음 출처'),' · ',W().licUrl?link(W().licUrl,W().lic):W().lic,' (MP3로 변환)');
  $('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(W().q);
  $('works').innerHTML=WORKS.map((w,a)=>`<li><div><strong>${esc(w.t)}</strong><br><small class="mut">${esc(w.by)}</small></div><div class="row">${!w.parts[0].f?[...$('inst').options].map(o=>`<button data-act="tune" data-a="${a}" data-b="${o.value}" aria-pressed="${a===ti&&o.value===$('inst').value}" aria-label="${esc(w.t+' '+o.text)}">${o.text}</button>`).join(''):w.parts.map((p,b)=>`<button data-act="track" data-a="${a}" data-b="${b}" aria-pressed="${a===ti&&b===pi}" aria-label="${esc(w.t+(p.l?' '+p.l:''))}">${esc(p.l||'듣기')} ${p.s?mmss(p.s):''}</button>`).join('')}</div></li>`).join('')}
 function link(u,t){const a=document.createElement('a');a.href=u;a.textContent=t;a.target='_blank';a.rel='noopener';return a}
@@ -636,7 +657,7 @@ tr.addEventListener('error',()=>{if(tr.src)ui()});
 /* 서버가 구간 요청을 지원하지 않으면 통째로 받아 이동한다 */
 async function jump(t){const e=tr.seekable;if(tr.dataset.f===P().f&&e.length&&e.end(e.length-1)>=t){tr.currentTime=t;return}
  const f=P().f,on=!tr.paused;try{const b=await(await fetch(f)).blob();if(P().f!==f)return;if(tr.src.startsWith('blob:'))URL.revokeObjectURL(tr.src);tr.dataset.f=f;tr.src=URL.createObjectURL(b);await new Promise(r=>tr.addEventListener('loadedmetadata',r,{once:true}));tr.currentTime=t;if(on)tr.play().catch(()=>{})}catch{toast('그 위치로 옮기지 못했어요.')}}
-function ui(){const on=active();$('pl').textContent=on?'멈춤':'재생';$('mp').hidden=!on;
+let was;function ui(){const on=active();if(on!==was){was=on;drawIns()}$('pl').textContent=on?'멈춤':'재생';$('mp').hidden=!on;
  if(!bee()){const t=tr.dataset.f===P().f?tr.currentTime:0;if(!drag)$('seek').value=t/len()*1000;$('clock').textContent=`${mmss(t)} / ${mmss(len())}`;return paint()}
  if(document.activeElement!==$('seek')||playing)$('seek').value=pos/TOTAL*1000;$('clock').textContent=`${mmss(pos*step())} / ${mmss(TOTAL*step())}`;$('bpmv').textContent=$('bpm').value;paint()}
 let raf,lp=0;const still=matchMedia('(prefers-reduced-motion:reduce)');

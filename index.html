@@ -179,7 +179,7 @@ const WORKS=[
 {"t": "교향곡 7번 2악장", "by": "루트비히 판 베토벤", "q": "Beethoven Symphony No. 7 Allegretto", "perf": "존 미셸 (첼로)", "page": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Allegretto.ogg", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "parts": [{"f": "music/beethoven7.mp3", "l": "", "s": 660, "pk": "311212111111122221211112233334446768876655433344555444544554234452232333323334211122222123599872344454333618112312313131"}]},
 {"t": "달빛", "by": "클로드 드뷔시, 〈베르가마스크 모음곡〉 중에서", "q": "Debussy Clair de Lune", "perf": "라우런스 후드하르트 (피아노)", "page": "https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg", "lic": "퍼블릭 도메인", "licUrl": "", "parts": [{"f": "music/clair.mp3", "l": "", "s": 304, "pk": "123243232222344455465434335457899883314556653656433444334334556765457786433323321312123343454444465533555244333322222110"}]},
 {"t": "백조", "by": "카미유 생상스, 〈동물의 사육제〉 중에서", "q": "Saint-Saens The Swan", "perf": "존 미셸 (첼로)", "page": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-SAINT_SAENS_CARNIVAL_OF_ANIMALS_THE_SWAN.ogg", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0/", "parts": [{"f": "music/swan.mp3", "l": "", "s": 156, "pk": "133334443433334467433344444555669544334585554334544434457984344577896334423432234595878777664324542224322111222222211100"}]},
-{"t": "공주는 잠 못 이루고 (네순 도르마)", "by": "자코모 푸치니, 오페라 〈투란도트〉 3막 중에서", "q": "Puccini Nessun dorma", "perf": "아우렐리아노 페르틸레 (테너), 1927년 1월 24일 밀라노 녹음", "page": "", "lic": "", "licUrl": "", "parts": [{"f": "music/nessun.mp3", "l": "", "s": 183, "pk": "011478332211433333355556533433211246534676669545645533564486322445856542211223333435866696665333345764776567666575677650"}], "cloud": true}
+{"t": "공주는 잠 못 이루고 (네순 도르마)", "by": "자코모 푸치니, 오페라 〈투란도트〉 3막 중에서", "q": "Puccini Nessun dorma", "perf": "아우렐리아노 페르틸레 (테너), 1927년 1월 24일 밀라노 녹음", "page": "", "lic": "", "licUrl": "", "parts": [{"f": "music/nessun.mp3", "l": "", "s": 183, "pk": "011478332211433333355556533433211246534676669545645533564486322445856542211223333435866696665333345764776567666575677650"}]}
 ];
 
 /* ---------- 악기 설명: 음역은 소리 나는 높이(미디 번호), g는 듣기 좋은 곡의 파일 이름 ---------- */
@@ -203,7 +203,6 @@ let db,uid,assets,sample,web=false,ready=false,profReady=false,dead='';
 let prof={name:'내 서재',intro:'',public:false,isNew:true},books=new Map(),shelves=[],plazaReady=false;
 /* ---------- 클로드 밖에서 열었을 때: 기록은 localStorage, 파일은 IndexedDB에 둔다 ---------- */
 const LOCAL=!window.claude&&!/claude/.test(location.hostname);
-for(let i=WORKS.length;i--;)if(LOCAL&&WORKS[i].cloud)WORKS.splice(i,1);
 const LF=new Map();
 const blob=id=>LOCAL?LF.get(id)||'#':'/_blob/'+id;
 function localKit(){
